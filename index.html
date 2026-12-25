@@ -63,6 +63,15 @@
   }
   .battuta { min-height: 52px; font-style: italic; color: var(--rosso); }
 
+  .scheda .avanti { position: sticky; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 60; box-shadow: 0 4px 14px #0005; }
+  .gioco { padding: 16px 18px 18px; }
+  .gioco .passo { margin: 0; }
+  .gioco h2 { font-size: 23px; }
+  .gioco .punti { margin-top: 2px; }
+  .gioco .battuta { min-height: 26px; margin-top: 8px; }
+  .gioco .avanti { margin-top: 10px; }
+  .gioco #griglia, .gioco #carte, .gioco #cielo { margin-top: 10px; }
+
   /* Giuramento */
   #giura {
     position: relative; overflow: hidden; width: 170px; height: 170px; margin: 22px auto 4px; display: block;
@@ -86,7 +95,8 @@
   }
   #griglia button.regalo, #griglia button.zucca { background: #f3d58f; }
   #griglia button.preso { background: var(--verde); }
-  #griglia button.sbagliato { background: var(--rosso); }
+  #griglia button.sbagliato { background: var(--rosso); color: #fff; font-weight: 700; }
+  .punti.giu { color: var(--rosso); }
   .punti { font-size: 21px; font-weight: 700; }
 
   /* Memory */
@@ -118,8 +128,15 @@
   #cielo span.dono { font-size: 32px; filter: drop-shadow(0 0 7px #ffe08a); }
   #cielo i { font-style: normal; }
   #cielo .destra i { transform: scaleX(-1); }
-  #frecce { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
-  #frecce button { min-height: 54px; border: 0; border-radius: 10px; background: var(--verde); color: #fff; font-size: 24px; }
+  #frecce {
+    display: grid; grid-template-columns: repeat(3, 68px); grid-template-rows: repeat(3, 52px); gap: 4px;
+    justify-content: center; margin-top: 10px;
+  }
+  #frecce button { border: 0; border-radius: 12px; background: var(--verde); color: #fff; font-size: 24px; touch-action: none; }
+  #frecce [data-verso=su] { grid-area: 1 / 2; }
+  #frecce [data-verso=sinistra] { grid-area: 2 / 1; }
+  #frecce [data-verso=destra] { grid-area: 2 / 3; }
+  #frecce [data-verso=giu] { grid-area: 3 / 2; }
   #frecce button:active { background: var(--rosso); }
 
   /* Busta */
@@ -179,18 +196,26 @@
   #musica iframe { display: block; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; border: 0; border-radius: 12px; background: #000; }
   #cambia { margin-top: 6px; min-height: 44px; padding: 8px 14px; border: 0; background: none; color: #e5dcc8; font-size: 16px; text-decoration: underline; }
 
+  @media (max-height: 600px) { #cielo { aspect-ratio: 9 / 7; } #frecce { grid-template-rows: repeat(3, 44px); } }
+  @media (min-width: 700px) {
+    main:has(#slitta:not([hidden])) { max-width: 660px; }
+    #campo { display: grid; grid-template-columns: 400px auto; gap: 18px; align-items: center; justify-content: center; }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .entra { animation: entra 450ms var(--morbida); }
     .sigillo { animation: respiro 2.4s ease-in-out infinite; }
     .aperta .sigillo { animation: none; }
     #griglia .regalo span, #griglia .zucca span { display: block; animation: spunta 200ms var(--morbida); }
     #neve i { animation: cade linear infinite; }
+    #griglia .sbagliato { animation: scuote 320ms ease-in-out; }
   }
   @media (prefers-reduced-motion: reduce) {
     #neve { display: none; }
     .foglio, .lembo, .sigillo, #carte span, #cielo span.scorre { transition: none; }
   }
   @keyframes entra { from { opacity: 0; transform: translateY(20px); } }
+  @keyframes scuote { 25% { transform: translateX(-7px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-4px); } }
   @keyframes respiro { 50% { transform: scale(1.07); } }
   @keyframes spunta { from { transform: translateY(70%); } }
   @keyframes cade { to { transform: translate(24px, 106vh); } }
@@ -233,7 +258,7 @@
     <button class="avanti" type="button" hidden>Avanti</button>
   </section>
 
-  <section id="caccia" class="scheda" hidden>
+  <section id="caccia" class="scheda gioco" hidden>
     <p class="passo">Prova 1 di 3</p>
     <h2 tabindex="-1">Acchiappa 12 pacchetti</h2>
     <p id="regole">Spuntano dalle finestre: toccali prima che spariscano. La zucca 🎃 ha sbagliato festa: se la tocchi perdi un punto.</p>
@@ -244,7 +269,7 @@
     <button id="salta" class="avanti" type="button" hidden>Va bene, hai vinto lo stesso</button>
   </section>
 
-  <section id="memoria" class="scheda" hidden>
+  <section id="memoria" class="scheda gioco" hidden>
     <p class="passo">Prova 2 di 3</p>
     <h2 tabindex="-1">Trova le 8 coppie</h2>
     <div id="carte"></div>
@@ -252,17 +277,19 @@
     <button id="viaMemoria" class="avanti" type="button" hidden>Avanti</button>
   </section>
 
-  <section id="slitta" class="scheda" hidden>
+  <section id="slitta" class="scheda gioco" hidden>
     <p class="passo">Prova 3 di 3</p>
-    <h2 tabindex="-1">Raccogli 8 regali con la slitta</h2>
+    <h2 tabindex="-1">Raccogli 8 regali</h2>
     <p id="regoleSlitta">Guida le renne con le frecce o scorrendo il dito sul cielo. Se esci da un lato, rientri dall'altro.</p>
     <p id="puntiSlitta" class="punti" hidden></p>
+    <div id="campo">
     <div id="cielo" hidden></div>
     <div id="frecce" hidden>
       <button type="button" data-verso="sinistra" aria-label="Sinistra">◀&#xFE0E;</button>
       <button type="button" data-verso="su" aria-label="Su">▲&#xFE0E;</button>
       <button type="button" data-verso="giu" aria-label="Giù">▼&#xFE0E;</button>
       <button type="button" data-verso="destra" aria-label="Destra">▶&#xFE0E;</button>
+    </div>
     </div>
     <p class="battuta" role="status" hidden></p>
     <button id="viaSlitta" class="avanti" type="button">Inizia</button>
@@ -366,7 +393,7 @@
   const SUONI = {
     tasto: () => nota(620, 0, .07, .12, "triangle", 420),
     preso: () => { nota(1047, 0, .16); nota(1568, .07, .28); },
-    sbaglio: () => nota(220, 0, .28, .16, "triangle", 110),
+    sbaglio: () => { nota(520, 0, .13, .13, "sawtooth", 430); nota(400, .13, .34, .15, "sawtooth", 250); },
     carta: () => nota(480, 0, .06, .1, "triangle", 760),
     coppia: () => [784, 988, 1319].forEach((f, n) => nota(f, n * .07, .3)),
     vinto: () => [523, 659, 784, 1047, 1319].forEach((f, n) => nota(f, n * .1, .45)),
@@ -484,7 +511,9 @@
     punti = Math.max(0, punti + (regalo ? 1 : -1));
     scriviPunti();
     c.className = regalo ? "preso" : "sbagliato";
-    if (punti < SERVONO) { turno = setTimeout(spunta, 350); return; }
+    if (!regalo) c.textContent = "−1";
+    $("#punti").classList.toggle("giu", !regalo);
+    if (punti < SERVONO) { turno = setTimeout(spunta, regalo ? 350 : 750); return; }
     fineCaccia("Presi tutti. Riflessi da elfo.");
   }
   function fermaCaccia() { // chi cambia canzone a metà ritrova i suoi punti e riparte con il tasto
@@ -574,6 +603,7 @@
       const da = prima[n] || qui, salto = Math.abs(qui[0] - da[0]) + Math.abs(qui[1] - da[1]) > 1;
       pezzi[n].classList.toggle("scorre", !salto); // chi rientra dall'altro lato non attraversa il cielo
       if (qui[0] !== da[0]) pezzi[n].classList.toggle("destra", salto ? qui[0] < da[0] : qui[0] > da[0]);
+      pezzi[n].style.zIndex = 50 - n;
       metti(pezzi[n], qui);
     });
   }
