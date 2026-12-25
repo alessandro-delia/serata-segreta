@@ -72,6 +72,10 @@
   .gioco .avanti { margin-top: 10px; }
   .gioco #griglia, .gioco #carte, .gioco #cielo { margin-top: 10px; }
 
+  .dedica { margin-top: 22px; padding-top: 16px; border-top: 2px solid var(--bordo); text-align: center; }
+  .dedica p { margin: 0 0 6px; }
+  .dedica .bene { margin-top: 12px; color: var(--rosso); font-size: 23px; font-style: italic; line-height: 1.35; }
+
   /* Giuramento */
   #giura {
     position: relative; overflow: hidden; width: 170px; height: 170px; margin: 22px auto 4px; display: block;
@@ -298,7 +302,7 @@
   <section id="giuramento" class="scheda" hidden>
     <p class="passo">Manca solo una cosa</p>
     <h2 tabindex="-1">Il giuramento</h2>
-    <p>«Giuro di non fare domande, di non cercare indizi e di non far confessare Alex.»</p>
+    <p>«Giuro di non fare domande, di non cercare indizi e di non far confessare Ale.»</p>
     <button id="giura" type="button"><span><b>✋</b>Tieni premuto</span></button>
     <p class="battuta" role="status"></p>
   </section>
@@ -337,7 +341,11 @@
       </div>
     </fieldset>
     <a id="rispondi" class="avanti" hidden>Rispondi su WhatsApp</a>
-    <p class="nota"><span id="libero"></span><br>Al resto penso io. Alex</p>
+    <div class="dedica">
+      <p><span id="libero"></span> Al resto penso io.</p>
+      <p>Siete i migliori del mondo.</p>
+      <p class="bene">Ti voglio un sacco di bene,<br>Ale <span aria-hidden="true">❤️</span></p>
+    </div>
   </article>
 </main>
 
