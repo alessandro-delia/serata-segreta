@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#0f2f27">
+<title>C'è una busta per voi</title>
+<meta property="og:title" content="C'è una busta per voi">
+<meta property="og:description" content="Ma prima dovete dimostrare di meritarla.">
+<style>
+  :root {
+    --notte: #0f2f27; --rosso: #a8232c; --rosso-scuro: #861a22;
+    --carta: #fbf4e6; --inchiostro: #2c2320; --tenue: #6b5a50; --bordo: #d8c7a8; --oro: #d9ad55; --verde: #14513f;
+    --morbida: cubic-bezier(.22, 1, .36, 1);
+    --mano: "Snell Roundhand", "Savoye LET", "Segoe Script", cursive;
+    --testo: "Iowan Old Style", "Palatino", Georgia, serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none !important; }
+  html { background: var(--notte); -webkit-text-size-adjust: 100%; }
+  body {
+    min-height: 100vh; min-height: 100svh; overflow-x: hidden;
+    background: radial-gradient(circle at 50% 35%, #1d5144, var(--notte) 70%);
+    color: var(--carta); font: 18px/1.45 var(--testo);
+    display: flex; flex-direction: column; align-items: center; justify-content: safe center;
+    padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 3px solid var(--oro); outline-offset: 4px; }
+  #neve { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  #neve i { position: absolute; top: -12px; border-radius: 50%; background: #fff; }
+  main, #musica { position: relative; width: 100%; max-width: 400px; }
+
+  /* Schede del gioco */
+  .scheda {
+    background: var(--carta); color: var(--inchiostro); border-radius: 12px;
+    padding: 28px 22px 24px; text-align: center; box-shadow: 0 24px 60px #0008;
+  }
+  h1, h2 { font-weight: 400; color: var(--rosso); outline: none; text-wrap: balance; }
+  h1 { font: 48px/1.1 var(--mano); }
+  h2 { font-size: 25px; line-height: 1.25; }
+  .scheda p { margin-top: 12px; text-wrap: balance; }
+  .passo { color: var(--tenue); font-size: 16px; }
+  .scheda .passo { margin: 0 0 10px; }
+  .scelte { display: grid; gap: 10px; margin-top: 20px; }
+  .scelta {
+    display: block; width: 100%; min-height: 54px; padding: 12px 14px; text-align: left;
+    background: #fff; border: 2px solid var(--bordo); border-radius: 10px;
+    transition: background-color 150ms, border-color 150ms, color 150ms, transform 120ms;
+  }
+  .scelta:active { transform: scale(.97); }
+  .scelta small { display: block; font-size: 15px; color: var(--tenue); }
+  .scelta.presa { background: var(--rosso); border-color: var(--rosso); color: #fff; }
+  .due { grid-template-columns: 1fr 1fr; }
+  .due .scelta { text-align: center; padding: 26px 6px; font: 38px/1.1 var(--mano); color: var(--rosso); }
+  .avanti {
+    display: block; width: 100%; margin-top: 18px; padding: 15px 12px; border: 0; border-radius: 10px;
+    background: var(--verde); color: #fff; font-weight: 700; text-decoration: none; text-align: center;
+  }
+  .battuta { min-height: 52px; font-style: italic; color: var(--rosso); }
+
+  /* Giuramento */
+  #giura {
+    position: relative; overflow: hidden; width: 170px; height: 170px; margin: 22px auto 4px; display: block;
+    border: 0; border-radius: 50%; background: var(--rosso-scuro); color: #fff; font-weight: 700;
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  }
+  #giura::before {
+    content: ""; position: absolute; inset: 0; background: var(--verde);
+    transform: translateY(100%); transition: transform 200ms;
+  }
+  #giura.preme::before { transform: none; transition: transform 3s linear; }
+  #giura.fatto::before { transform: none; transition: none; }
+  #giura span { position: relative; pointer-events: none; }
+  #giura b { display: block; font-size: 48px; line-height: 1.2; }
+
+  /* Caccia ai pacchetti */
+  #griglia { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+  #griglia button {
+    aspect-ratio: 1; padding: 0; border: 3px solid #0b241e; border-radius: 12px; background: var(--notte);
+    font-size: 46px; line-height: 1; overflow: hidden; user-select: none; -webkit-user-select: none;
+  }
+  #griglia button.regalo, #griglia button.carbone { background: #f3d58f; }
+  #griglia button.preso { background: var(--verde); }
+  #griglia button.sbagliato { background: var(--rosso); }
+  #punti { font-size: 21px; font-weight: 700; }
+
+  /* Busta */
+  #busta { text-align: center; transition: opacity 400ms; }
+  #busta.via { opacity: 0; }
+  #apri {
+    position: relative; display: block; width: min(100%, 340px); aspect-ratio: 34 / 23;
+    margin: 120px auto 30px; padding: 0; border: 0; background: none; perspective: 900px;
+  }
+  #apri > span { position: absolute; display: block; }
+  .dietro { inset: 0; z-index: 0; background: var(--rosso-scuro); border-radius: 10px; box-shadow: 0 24px 50px #0007; }
+  .foglio {
+    left: 6%; right: 6%; top: 6%; bottom: 6%; z-index: 1; background: var(--carta); color: var(--rosso);
+    border-radius: 6px; padding-top: 7%; font: 34px/1.2 var(--mano);
+    transition: transform 1100ms var(--morbida) 750ms;
+  }
+  .davanti { inset: 0; z-index: 2; border-radius: 10px; overflow: hidden; }
+  .davanti svg, .lembo svg { display: block; width: 100%; height: 100%; }
+  .lembo {
+    left: 0; right: 0; top: 0; height: 60%; z-index: 3; transform-origin: top;
+    transition: transform 700ms cubic-bezier(.4, 0, .2, 1) 150ms;
+  }
+  .sigillo {
+    left: 50%; top: 58%; z-index: 4; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #efcd83, var(--oro) 55%, #b98a35);
+    box-shadow: 0 4px 10px #0006, inset 0 0 0 6px #b98a3588;
+    color: #5d3f0d; font: 700 34px/72px var(--testo); transition: opacity 200ms, transform 200ms;
+  }
+  .aperta .sigillo { opacity: 0; transform: scale(1.35); }
+  .aperta .lembo { transform: rotateX(180deg); }
+  .aperta .lembo.sotto { z-index: 0; }
+  .aperta .foglio { transform: translateY(-50%); }
+  #busta h2 { font: 42px/1.2 var(--mano); color: var(--carta); }
+  #busta p { margin-top: 6px; color: #e5dcc8; }
+
+  /* Invito */
+  .grande { font-size: 21px; line-height: 1.4; }
+  dl { border-block: 1px solid var(--bordo); padding: 12px 0; margin: 20px 0; }
+  dl div { display: flex; justify-content: space-between; gap: 16px; padding: 3px 4px; }
+  dt { color: var(--tenue); } dd { text-align: right; font-weight: 700; }
+  fieldset { border: 0; padding: 0; min-width: 0; }
+  legend { width: 100%; padding: 0; margin-bottom: 12px; text-wrap: balance; }
+  .giorni { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .giorni label { position: relative; }
+  .giorni input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .giorni span {
+    display: block; padding: 10px 2px; border: 2px solid var(--bordo); border-radius: 10px; font-size: 15px;
+    transition: background-color 150ms, border-color 150ms, color 150ms;
+  }
+  .giorni b { display: block; font-size: 30px; line-height: 1.1; }
+  .giorni input:checked + span { background: var(--rosso); border-color: var(--rosso); color: #fff; }
+  .giorni input:focus-visible + span { outline: 3px solid var(--rosso); outline-offset: 3px; }
+  .nota { font-size: 16px; color: var(--tenue); }
+
+  /* Musica */
+  #musica { margin-top: 18px; text-align: center; }
+  #musica iframe { display: block; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; border: 0; border-radius: 12px; background: #000; }
+  #cambia { margin-top: 6px; min-height: 44px; padding: 8px 14px; border: 0; background: none; color: #e5dcc8; font-size: 16px; text-decoration: underline; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .entra { animation: entra 450ms var(--morbida); }
+    .sigillo { animation: respiro 2.4s ease-in-out infinite; }
+    .aperta .sigillo { animation: none; }
+    #griglia .regalo span, #griglia .carbone span { display: block; animation: spunta 200ms var(--morbida); }
+    #neve i { animation: cade linear infinite; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #neve { display: none; }
+    .foglio, .lembo, .sigillo { transition: none; }
+  }
+  @keyframes entra { from { opacity: 0; transform: translateY(20px); } }
+  @keyframes respiro { 50% { transform: scale(1.07); } }
+  @keyframes spunta { from { transform: translateY(70%); } }
+  @keyframes cade { to { transform: translate(24px, 106vh); } }
+</style>
+</head>
+<body>
+<div id="neve" aria-hidden="true"></div>
+<main>
+  <section id="chi" class="scheda">
+    <h1 tabindex="-1">Buon Natale!</h1>
+    <p class="grande">C'è una busta sigillata che ti aspetta. Prima però devi meritartela.</p>
+    <p>Tu chi sei?</p>
+    <div class="scelte due">
+      <button class="scelta" type="button" data-chi="mamma">Mamma</button>
+      <button class="scelta" type="button" data-chi="papa">Papà</button>
+    </div>
+  </section>
+
+  <section id="canzone" class="scheda" hidden>
+    <h2 tabindex="-1">Prima di tutto, ci vuole la musica</h2>
+    <p>Alza il volume e scegli la colonna sonora.</p>
+    <div class="scelte">
+      <button class="scelta" type="button" data-canzone="E8gmARGvPlI">Last Christmas<small>Wham!</small></button>
+      <button class="scelta" type="button" data-canzone="aAkMkVFwAoo">All I Want for Christmas Is You<small>Mariah Carey</small></button>
+      <button class="scelta" type="button" data-canzone="carillon">Jingle Bells<small>Versione carillon</small></button>
+    </div>
+  </section>
+
+  <section id="ascolta" class="scheda" hidden>
+    <h2 tabindex="-1">Senti la musica?</h2>
+    <p>Se non è partita da sola, tocca play sul video qui sotto.</p>
+    <button id="pronti" class="avanti" type="button">Sì, si comincia</button>
+  </section>
+
+  <section id="domanda" class="scheda" hidden>
+    <p class="passo"></p>
+    <h2 tabindex="-1"></h2>
+    <div class="scelte"></div>
+    <p class="battuta" role="status"></p>
+    <button class="avanti" type="button" hidden>Avanti</button>
+  </section>
+
+  <section id="caccia" class="scheda" hidden>
+    <p class="passo">Prova 2 di 3</p>
+    <h2 tabindex="-1">Acchiappa 12 pacchetti</h2>
+    <p id="regole">Spuntano dalle finestre: toccali prima che spariscano. Il carbone 🪨 invece lascialo lì, ti toglie un punto.</p>
+    <p id="punti" hidden></p>
+    <div id="griglia" hidden></div>
+    <p class="battuta" role="status" hidden></p>
+    <button id="via" class="avanti" type="button">Inizia</button>
+    <button id="salta" class="avanti" type="button" hidden>Va bene, hai vinto lo stesso</button>
+  </section>
+
+  <section id="giuramento" class="scheda" hidden>
+    <p class="passo">Prova 3 di 3</p>
+    <h2 tabindex="-1">Il giuramento</h2>
+    <p>«Giuro di non fare domande, di non cercare indizi e di non far confessare Alex.»</p>
+    <button id="giura" type="button"><span><b>✋</b>Tieni premuto</span></button>
+    <p class="battuta" role="status"></p>
+  </section>
+
+  <section id="busta" hidden>
+    <button id="apri" type="button" aria-label="Apri la busta">
+      <span class="dietro"></span>
+      <span class="foglio"></span>
+      <span class="davanti"><svg viewBox="0 0 340 230" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 10 170 128 0 230Z" fill="#a8232c"/><path d="M340 10 170 128 340 230Z" fill="#a8232c"/>
+        <path d="M0 220 158 112q12-8 24 0L340 220q0 10-10 10H10Q0 230 0 220Z" fill="#bd323b"/>
+      </svg></span>
+      <span class="lembo"><svg viewBox="0 0 340 138" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M10 0H330Q340 0 340 10L182 132q-12 8-24 0L0 10Q0 0 10 0Z" fill="#c93c45"/>
+      </svg></span>
+      <span class="sigillo">?</span>
+    </button>
+    <h2 tabindex="-1"></h2>
+    <p>Te la sei meritata. Tocca il sigillo.</p>
+  </section>
+
+  <article id="invito" class="scheda" hidden>
+    <h1 tabindex="-1"></h1>
+    <p class="grande"><span id="invitato"></span> a una <strong>serata segreta</strong>.</p>
+    <dl>
+      <div><dt>Dove</dt><dd>È un segreto</dd></div>
+      <div><dt>Cosa</dt><dd>Segretissimo</dd></div>
+      <div><dt>Quando</dt><dd>Lo scegliete voi</dd></div>
+    </dl>
+    <fieldset>
+      <legend></legend>
+      <div class="giorni">
+        <label><input type="radio" name="giorno" value="domenica 27 dicembre"><span>domenica<b>27</b>dicembre</span></label>
+        <label><input type="radio" name="giorno" value="lunedì 28 dicembre"><span>lunedì<b>28</b>dicembre</span></label>
+        <label><input type="radio" name="giorno" value="martedì 29 dicembre"><span>martedì<b>29</b>dicembre</span></label>
+      </div>
+    </fieldset>
+    <a id="rispondi" class="avanti" hidden>Rispondi su WhatsApp</a>
+    <p class="nota"><span id="libero"></span><br>Al resto penso io. Alex</p>
+  </article>
+</main>
+
+<aside id="musica" aria-label="Musica" hidden>
+  <div id="lettore"></div>
+  <button id="cambia" type="button">Cambia canzone</button>
+</aside>
+
+<script>
+  const $ = (s, da = document) => da.querySelector(s);
+  const $$ = (s, da = document) => [...da.querySelectorAll(s)];
+  const ridotto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const aspetta = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+  const PERSONE = {
+    mamma: { nome: "mamma", per: "Per la mamma", invito: "Sei stata invitata insieme al papà", accordo: "Mettiti d'accordo con papà e scegli la sera:", libero: "Tu pensa solo a tenerti libera." },
+    papa: { nome: "papà", per: "Per il papà", invito: "Sei stato invitato insieme alla mamma", accordo: "Mettiti d'accordo con mamma e scegli la sera:", libero: "Tu pensa solo a tenerti libero." },
+  };
+  const DOMANDE = [
+    { testo: "Ti dico: «Preparati, tra dieci minuti si esce». Tu cosa fai?", risposte: [
+      ["Sono già in macchina", "Entusiasmo da premiare. Punto tuo."],
+      ["Dieci minuti veri o dei tuoi?", "Domanda legittima. Punto tuo."],
+      ["Esco, ma prima mi dici dove", "Bel tentativo. Non te lo dico, ma il punto è tuo."]] },
+    { testo: "Quante volte proverai a farmi confessare la sorpresa?", risposte: [
+      ["Nemmeno una", "Non ci credo, ma apprezzo l'impegno."],
+      ["Solo una al giorno", "Onestà premiata."],
+      ["Ho già cominciato", "Lo sospettavo. Tanto non parlo."]] },
+    { testo: "Secondo te, cosa faremo?", risposte: [
+      ["Un lancio col paracadute", "Non confermo e non smentisco. Tu porta scarpe comode."],
+      ["Un ballo in maschera", "Non confermo e non smentisco. La maschera però ti starebbe bene."],
+      ["Una caccia al tesoro", "Non confermo e non smentisco. Però la stai già facendo."]] },
+  ];
+  let io;
+
+  for (let n = 0; n < 26; n++) {
+    const f = document.createElement("i"), d = 2 + Math.random() * 4;
+    f.style.cssText = `left:${Math.random() * 100}%;width:${d}px;height:${d}px;opacity:${.25 + Math.random() * .5};` +
+      `animation-duration:${9 + Math.random() * 10}s;animation-delay:-${Math.random() * 19}s`;
+    $("#neve").append(f);
+  }
+
+  function mostra(id) {
+    $$("main > *").forEach((s) => { s.hidden = s.id !== id; s.classList.remove("entra"); });
+    const s = $("#" + id);
+    s.classList.add("entra");
+    scrollTo(0, 0);
+    $("h1, h2", s).focus({ preventScroll: true });
+  }
+
+  /* 1. Chi sei */
+  function scegliPersona(chi) {
+    io = PERSONE[chi];
+    $(".foglio").textContent = $("#invito h1").textContent = `Ciao ${io.nome}!`;
+    $("#busta h2").textContent = io.per;
+    $("#invitato").textContent = io.invito;
+    $("legend").textContent = io.accordo;
+    $("#libero").textContent = io.libero;
+    mostra("canzone");
+  }
+  $$("[data-chi]").forEach((b) => b.addEventListener("click", () => scegliPersona(b.dataset.chi)));
+
+  /* 2. Musica: video ufficiali da YouTube, oppure un carillon suonato dalla pagina */
+  let audio, giro, tornaA = null;
+  // Ritornello di Jingle Bells (melodia tradizionale): [semitoni dal do, durata in quarti]
+  const NOTE = [[4,1],[4,1],[4,2],[4,1],[4,1],[4,2],[4,1],[7,1],[0,1.5],[2,.5],[4,4],[5,1],[5,1],[5,1.5],[5,.5],[5,1],[4,1],[4,1],[4,.5],[4,.5],[4,1],[2,1],[2,1],[4,1],[2,2],[7,2],
+    [4,1],[4,1],[4,2],[4,1],[4,1],[4,2],[4,1],[7,1],[0,1.5],[2,.5],[4,4],[5,1],[5,1],[5,1.5],[5,.5],[5,1],[4,1],[4,1],[4,.5],[4,.5],[7,1],[7,1],[5,1],[2,1],[0,4]];
+  function suonaCarillon() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    audio = new Ctx();
+    audio.resume();
+    const quarto = .34;
+    const unGiro = () => {
+      let t = audio.currentTime + .1;
+      for (const [semi, durata] of NOTE) {
+        for (const [mult, forza] of [[1, .16], [3, .035]]) {
+          const o = audio.createOscillator(), g = audio.createGain();
+          o.frequency.value = 523.25 * 2 ** (semi / 12) * mult;
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(forza, t + .008);
+          g.gain.exponentialRampToValueAtTime(.0005, t + 1.1);
+          o.connect(g).connect(audio.destination);
+          o.start(t); o.stop(t + 1.15);
+        }
+        t += durata * quarto;
+      }
+      giro = setTimeout(unGiro, (t - audio.currentTime + .4) * 1000);
+    };
+    unGiro();
+  }
+  function fermaMusica() {
+    clearTimeout(giro);
+    audio?.close(); audio = null;
+    $("#lettore").replaceChildren();
+    $("#musica").hidden = true;
+  }
+  document.addEventListener("visibilitychange", () => audio?.[document.hidden ? "suspend" : "resume"]());
+
+  $$("[data-canzone]").forEach((b) => b.addEventListener("click", () => {
+    fermaMusica();
+    const id = b.dataset.canzone;
+    if (id === "carillon") suonaCarillon();
+    else {
+      const f = document.createElement("iframe");
+      f.title = b.firstChild.textContent;
+      f.allow = "autoplay; encrypted-media; picture-in-picture";
+      f.referrerPolicy = "strict-origin-when-cross-origin";
+      f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&loop=1&playlist=${id}`;
+      $("#lettore").append(f);
+    }
+    $("#musica").hidden = false;
+    if (id === "carillon") prosegui(); else mostra("ascolta");
+  }));
+  function prosegui() {
+    if (tornaA) { mostra(tornaA); tornaA = null; } else faiDomanda(0);
+  }
+  $("#pronti").addEventListener("click", prosegui);
+  $("#cambia").addEventListener("click", () => {
+    const qui = $("main > :not([hidden])").id;
+    if (qui !== "ascolta") tornaA = qui;
+    fermaCaccia();
+    fermaMusica();
+    mostra("canzone");
+  });
+
+  /* 3. Domande: ogni risposta va bene */
+  function faiDomanda(n) {
+    const s = $("#domanda"), d = DOMANDE[n], avanti = $(".avanti", s), battuta = $(".battuta", s);
+    $(".passo", s).textContent = `Prova 1 di 3 · domanda ${n + 1} di ${DOMANDE.length}`;
+    $("h2", s).textContent = d.testo;
+    battuta.textContent = "";
+    avanti.hidden = true;
+    const bottoni = d.risposte.map(([testo, replica]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "scelta"; b.textContent = testo;
+      b.addEventListener("click", () => {
+        bottoni.forEach((x) => { x.classList.toggle("presa", x === b); x.setAttribute("aria-pressed", x === b); });
+        battuta.textContent = replica;
+        avanti.hidden = false;
+      });
+      return b;
+    });
+    $(".scelte", s).replaceChildren(...bottoni);
+    avanti.onclick = () => n + 1 < DOMANDE.length ? faiDomanda(n + 1) : mostra("caccia");
+    mostra("domanda");
+  }
+
+  /* 4. Caccia ai pacchetti */
+  const SERVONO = 12;
+  let punti = 0, attiva = -1, turno, aiuto;
+  const celle = Array.from({ length: 9 }, (_, n) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.addEventListener("click", () => tocca(n));
+    $("#griglia").append(b);
+    return b;
+  });
+  function svuota() {
+    celle.forEach((c, n) => { c.className = ""; c.replaceChildren(); c.setAttribute("aria-label", `Finestra ${n + 1}, vuota`); });
+  }
+  function spunta() {
+    svuota();
+    let n; do n = Math.floor(Math.random() * 9); while (n === attiva);
+    attiva = n;
+    const regalo = Math.random() < .75, icona = document.createElement("span");
+    icona.textContent = regalo ? "🎁" : "🪨";
+    celle[n].className = regalo ? "regalo" : "carbone";
+    celle[n].setAttribute("aria-label", `Finestra ${n + 1}, ${regalo ? "pacchetto" : "carbone"}`);
+    celle[n].append(icona);
+    turno = setTimeout(spunta, 1500);
+  }
+  function scriviPunti() { $("#punti").textContent = `${punti} su ${SERVONO}`; }
+  function tocca(n) {
+    const c = celle[n], regalo = c.classList.contains("regalo");
+    if (!regalo && !c.classList.contains("carbone")) return;
+    clearTimeout(turno);
+    punti = Math.max(0, punti + (regalo ? 1 : -1));
+    scriviPunti();
+    c.className = regalo ? "preso" : "sbagliato";
+    if (punti < SERVONO) { turno = setTimeout(spunta, 350); return; }
+    fineCaccia("Presi tutti. Riflessi da elfo.");
+  }
+  function fermaCaccia() { // chi cambia canzone a metà ritrova i suoi punti e riparte con il tasto
+    clearTimeout(turno); clearTimeout(aiuto);
+    if (tornaA === "caccia" && punti < SERVONO) { $("#via").hidden = false; $("#via").textContent = "Riprendi"; $("#griglia").hidden = true; }
+  }
+  function fineCaccia(frase) {
+    clearTimeout(turno); clearTimeout(aiuto);
+    punti = SERVONO;
+    $("#salta").hidden = true;
+    const b = $("#caccia .battuta");
+    b.hidden = false; b.textContent = frase;
+    $("#via").textContent = "Avanti";
+    $("#via").hidden = false;
+  }
+  $("#via").addEventListener("click", () => {
+    if (punti >= SERVONO) return mostra("giuramento");
+    $("#via").hidden = $("#regole").hidden = true;
+    $("#griglia").hidden = $("#punti").hidden = false;
+    scriviPunti();
+    spunta();
+    aiuto = setTimeout(() => { $("#salta").hidden = false; }, 50000);
+  });
+  $("#salta").addEventListener("click", () => { svuota(); fineCaccia("Vittoria per simpatia. Vale uguale."); });
+
+  /* 5. Giuramento: tre secondi con il dito premuto */
+  let presa;
+  const giura = $("#giura"), detto = $("#giuramento .battuta");
+  function premi() {
+    if (presa || giura.classList.contains("fatto")) return;
+    giura.classList.add("preme");
+    detto.textContent = "Non mollare...";
+    presa = setTimeout(async () => {
+      giura.className = "fatto";
+      detto.textContent = "Giuramento registrato. Non si torna indietro.";
+      await aspetta(1800);
+      mostra("busta");
+    }, 3000);
+  }
+  function molla() {
+    if (giura.classList.contains("fatto") || !presa) return;
+    clearTimeout(presa); presa = null;
+    giura.classList.remove("preme");
+    detto.textContent = "Troppo presto! Così non vale, riprova.";
+  }
+  giura.addEventListener("pointerdown", premi);
+  ["pointerup", "pointercancel", "pointerleave", "blur"].forEach((e) => giura.addEventListener(e, molla));
+  giura.addEventListener("contextmenu", (e) => e.preventDefault());
+  giura.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); premi(); } });
+  giura.addEventListener("keyup", molla);
+
+  /* 6. Busta e invito */
+  $("#apri").addEventListener("click", async () => {
+    const b = $("#apri");
+    if (b.classList.contains("aperta")) return;
+    b.classList.add("aperta");
+    await aspetta(ridotto ? 0 : 700);
+    $(".lembo").classList.add("sotto"); // il foglio esce passando davanti al lembo aperto
+    await aspetta(1500);
+    $("#busta").classList.add("via");
+    await aspetta(400);
+    if (!$("#busta").hidden) mostra("invito");
+    else tornaA = "invito";
+  });
+  $$("[name=giorno]").forEach((r) => r.addEventListener("change", () => {
+    const testo = `Invito accettato! Per la serata segreta scelgo ${r.value}. Firmato: ${io.nome}`;
+    $("#rispondi").href = "https://wa.me/?text=" + encodeURIComponent(testo);
+    $("#rispondi").hidden = false;
+  }));
+
+  // I primi due link (mamma/ e papa/) arrivano qui con la persona già scelta
+  const chi = new URLSearchParams(location.search).get("chi");
+  if (Object.hasOwn(PERSONE, chi)) scegliPersona(chi);
+</script>
+</body>
+</html>
