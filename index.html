@@ -30,6 +30,7 @@
   button, input { font: inherit; color: inherit; }
   button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   :focus-visible { outline: 3px solid var(--oro); outline-offset: 4px; }
+  h1:focus-visible, h2:focus-visible { outline: none; }
   #neve { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
   #neve i { position: absolute; top: -12px; border-radius: 50%; background: #fff; }
   main, #musica { position: relative; width: 100%; max-width: 400px; }
@@ -83,10 +84,43 @@
     aspect-ratio: 1; padding: 0; border: 3px solid #0b241e; border-radius: 12px; background: var(--notte);
     font-size: 46px; line-height: 1; overflow: hidden; user-select: none; -webkit-user-select: none;
   }
-  #griglia button.regalo, #griglia button.carbone { background: #f3d58f; }
+  #griglia button.regalo, #griglia button.zucca { background: #f3d58f; }
   #griglia button.preso { background: var(--verde); }
   #griglia button.sbagliato { background: var(--rosso); }
-  #punti { font-size: 21px; font-weight: 700; }
+  .punti { font-size: 21px; font-weight: 700; }
+
+  /* Memory */
+  #carte { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+  #carte button {
+    position: relative; aspect-ratio: 1; padding: 0; border: 0; border-radius: 10px; background: none;
+    font-size: 38px; line-height: 1; user-select: none; -webkit-user-select: none;
+  }
+  #carte span {
+    position: absolute; inset: 0; display: grid; place-items: center; border-radius: 10px;
+    -webkit-backface-visibility: hidden; backface-visibility: hidden; transition: transform 260ms cubic-bezier(.4, 0, .2, 1);
+  }
+  #carte .retro { background: var(--rosso); border: 3px solid var(--oro); color: var(--oro); font-size: 26px; }
+  #carte .fronte { background: #fff; border: 2px solid var(--bordo); transform: rotateY(180deg); }
+  #carte .girata .retro { transform: rotateY(180deg); }
+  #carte .girata .fronte { transform: none; }
+  #carte .trovata .fronte { background: #f3d58f; border-color: var(--oro); }
+
+  /* Slitta */
+  #cielo {
+    position: relative; aspect-ratio: 9 / 8; margin-top: 14px; overflow: hidden; border-radius: 12px;
+    background: linear-gradient(#0b1e3a, #24476b); touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  #cielo span {
+    position: absolute; left: 0; top: 0; width: calc(100% / 9); height: 12.5%;
+    display: grid; place-items: center; font-size: 27px; line-height: 1;
+  }
+  #cielo span.scorre { transition: transform 280ms linear; }
+  #cielo span.dono { font-size: 32px; filter: drop-shadow(0 0 7px #ffe08a); }
+  #cielo i { font-style: normal; }
+  #cielo .destra i { transform: scaleX(-1); }
+  #frecce { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+  #frecce button { min-height: 54px; border: 0; border-radius: 10px; background: var(--verde); color: #fff; font-size: 24px; }
+  #frecce button:active { background: var(--rosso); }
 
   /* Busta */
   #busta { text-align: center; transition: opacity 400ms; }
@@ -149,12 +183,12 @@
     .entra { animation: entra 450ms var(--morbida); }
     .sigillo { animation: respiro 2.4s ease-in-out infinite; }
     .aperta .sigillo { animation: none; }
-    #griglia .regalo span, #griglia .carbone span { display: block; animation: spunta 200ms var(--morbida); }
+    #griglia .regalo span, #griglia .zucca span { display: block; animation: spunta 200ms var(--morbida); }
     #neve i { animation: cade linear infinite; }
   }
   @media (prefers-reduced-motion: reduce) {
     #neve { display: none; }
-    .foglio, .lembo, .sigillo { transition: none; }
+    .foglio, .lembo, .sigillo, #carte span, #cielo span.scorre { transition: none; }
   }
   @keyframes entra { from { opacity: 0; transform: translateY(20px); } }
   @keyframes respiro { 50% { transform: scale(1.07); } }
@@ -200,18 +234,42 @@
   </section>
 
   <section id="caccia" class="scheda" hidden>
-    <p class="passo">Prova 2 di 3</p>
+    <p class="passo">Prova 1 di 3</p>
     <h2 tabindex="-1">Acchiappa 12 pacchetti</h2>
-    <p id="regole">Spuntano dalle finestre: toccali prima che spariscano. Il carbone 🪨 invece lascialo lì, ti toglie un punto.</p>
-    <p id="punti" hidden></p>
+    <p id="regole">Spuntano dalle finestre: toccali prima che spariscano. La zucca 🎃 ha sbagliato festa: se la tocchi perdi un punto.</p>
+    <p id="punti" class="punti" hidden></p>
     <div id="griglia" hidden></div>
     <p class="battuta" role="status" hidden></p>
     <button id="via" class="avanti" type="button">Inizia</button>
     <button id="salta" class="avanti" type="button" hidden>Va bene, hai vinto lo stesso</button>
   </section>
 
-  <section id="giuramento" class="scheda" hidden>
+  <section id="memoria" class="scheda" hidden>
+    <p class="passo">Prova 2 di 3</p>
+    <h2 tabindex="-1">Trova le 8 coppie</h2>
+    <div id="carte"></div>
+    <p class="battuta" role="status"></p>
+    <button id="viaMemoria" class="avanti" type="button" hidden>Avanti</button>
+  </section>
+
+  <section id="slitta" class="scheda" hidden>
     <p class="passo">Prova 3 di 3</p>
+    <h2 tabindex="-1">Raccogli 8 regali con la slitta</h2>
+    <p id="regoleSlitta">Guida le renne con le frecce o scorrendo il dito sul cielo. Se esci da un lato, rientri dall'altro.</p>
+    <p id="puntiSlitta" class="punti" hidden></p>
+    <div id="cielo" hidden></div>
+    <div id="frecce" hidden>
+      <button type="button" data-verso="sinistra" aria-label="Sinistra">◀&#xFE0E;</button>
+      <button type="button" data-verso="su" aria-label="Su">▲&#xFE0E;</button>
+      <button type="button" data-verso="giu" aria-label="Giù">▼&#xFE0E;</button>
+      <button type="button" data-verso="destra" aria-label="Destra">▶&#xFE0E;</button>
+    </div>
+    <p class="battuta" role="status" hidden></p>
+    <button id="viaSlitta" class="avanti" type="button">Inizia</button>
+  </section>
+
+  <section id="giuramento" class="scheda" hidden>
+    <p class="passo">Manca solo una cosa</p>
     <h2 tabindex="-1">Il giuramento</h2>
     <p>«Giuro di non fare domande, di non cercare indizi e di non far confessare Alex.»</p>
     <button id="giura" type="button"><span><b>✋</b>Tieni premuto</span></button>
@@ -271,20 +329,10 @@
     mamma: { nome: "mamma", per: "Per la mamma", invito: "Sei stata invitata insieme al papà", accordo: "Mettiti d'accordo con papà e scegli la sera:", libero: "Tu pensa solo a tenerti libera." },
     papa: { nome: "papà", per: "Per il papà", invito: "Sei stato invitato insieme alla mamma", accordo: "Mettiti d'accordo con mamma e scegli la sera:", libero: "Tu pensa solo a tenerti libero." },
   };
-  const DOMANDE = [
-    { testo: "Ti dico: «Preparati, tra dieci minuti si esce». Tu cosa fai?", risposte: [
-      ["Sono già in macchina", "Entusiasmo da premiare. Punto tuo."],
-      ["Dieci minuti veri o dei tuoi?", "Domanda legittima. Punto tuo."],
-      ["Esco, ma prima mi dici dove", "Bel tentativo. Non te lo dico, ma il punto è tuo."]] },
-    { testo: "Quante volte proverai a farmi confessare la sorpresa?", risposte: [
-      ["Nemmeno una", "Non ci credo, ma apprezzo l'impegno."],
-      ["Solo una al giorno", "Onestà premiata."],
-      ["Ho già cominciato", "Lo sospettavo. Tanto non parlo."]] },
-    { testo: "Secondo te, cosa faremo?", risposte: [
-      ["Un lancio col paracadute", "Non confermo e non smentisco. Tu porta scarpe comode."],
-      ["Un ballo in maschera", "Non confermo e non smentisco. La maschera però ti starebbe bene."],
-      ["Una caccia al tesoro", "Non confermo e non smentisco. Però la stai già facendo."]] },
-  ];
+  const DOMANDA = { testo: "Secondo te, cosa faremo?", risposte: [
+    ["Andiamo a un concerto", "Non confermo e non smentisco. Però canta pure."],
+    ["Andiamo a teatro", "Non confermo e non smentisco. Però bella idea."],
+    ["Una caccia al tesoro", "Non confermo e non smentisco. Però la stai già facendo."]] };
   let io;
 
   for (let n = 0; n < 26; n++) {
@@ -293,6 +341,43 @@
       `animation-duration:${9 + Math.random() * 10}s;animation-delay:-${Math.random() * 19}s`;
     $("#neve").append(f);
   }
+
+  /* Suoni: li crea la pagina, bassi, sopra la musica */
+  let audio;
+  function nota(freq, dopo = 0, durata = .18, forza = .16, tipo = "sine", fine = freq) {
+    try {
+      if (!audio) {
+        if (navigator.audioSession) navigator.audioSession.type = "ambient"; // iPhone: non ferma la canzone
+        audio = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audio.state !== "running") audio.resume();
+      const t = audio.currentTime + dopo, o = audio.createOscillator(), g = audio.createGain();
+      o.type = tipo;
+      o.frequency.setValueAtTime(freq, t);
+      o.frequency.exponentialRampToValueAtTime(fine, t + durata);
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(forza, t + .008);
+      g.gain.exponentialRampToValueAtTime(.0001, t + durata);
+      o.connect(g).connect(audio.destination);
+      o.start(t); o.stop(t + durata + .02);
+      return o;
+    } catch { /* senza suoni il gioco va avanti lo stesso */ }
+  }
+  const SUONI = {
+    tasto: () => nota(620, 0, .07, .12, "triangle", 420),
+    preso: () => { nota(1047, 0, .16); nota(1568, .07, .28); },
+    sbaglio: () => nota(220, 0, .28, .16, "triangle", 110),
+    carta: () => nota(480, 0, .06, .1, "triangle", 760),
+    coppia: () => [784, 988, 1319].forEach((f, n) => nota(f, n * .07, .3)),
+    vinto: () => [523, 659, 784, 1047, 1319].forEach((f, n) => nota(f, n * .1, .45)),
+    sale: () => nota(240, 0, 3, .07, "triangle", 720),
+    busta: () => { nota(300, 0, .5, .08, "triangle", 900); [1047, 1319, 1568, 2093].forEach((f, n) => nota(f, .7 + n * .12, .8, .12)); },
+  };
+  const CON_SUONO_PROPRIO = "#griglia button, #carte button, #frecce button, #giura, #apri";
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button, a, input");
+    if (b && !b.matches(CON_SUONO_PROPRIO)) SUONI.tasto();
+  }, true);
 
   function mostra(id) {
     $$("main > *").forEach((s) => { s.hidden = s.id !== id; s.classList.remove("entra"); });
@@ -332,21 +417,22 @@
     mostra("ascolta");
   }));
   function prosegui() {
-    if (tornaA) { mostra(tornaA); tornaA = null; } else faiDomanda(0);
+    if (tornaA) { mostra(tornaA); tornaA = null; } else mostra("caccia");
   }
   $("#pronti").addEventListener("click", prosegui);
   $("#cambia").addEventListener("click", () => {
     const qui = $("main > :not([hidden])").id;
     if (qui !== "ascolta") tornaA = qui;
     fermaCaccia();
+    fermaSlitta();
     fermaMusica();
     mostra("canzone");
   });
 
-  /* 3. Domande: ogni risposta va bene */
-  function faiDomanda(n) {
-    const s = $("#domanda"), d = DOMANDE[n], avanti = $(".avanti", s), battuta = $(".battuta", s);
-    $(".passo", s).textContent = `Prova 1 di 3 · domanda ${n + 1} di ${DOMANDE.length}`;
+  /* 6. Domanda: ogni risposta va bene */
+  function faiDomanda() {
+    const s = $("#domanda"), d = DOMANDA, avanti = $(".avanti", s), battuta = $(".battuta", s);
+    $(".passo", s).textContent = "Prove superate! Ultima domanda";
     $("h2", s).textContent = d.testo;
     battuta.textContent = "";
     avanti.hidden = true;
@@ -361,11 +447,11 @@
       return b;
     });
     $(".scelte", s).replaceChildren(...bottoni);
-    avanti.onclick = () => n + 1 < DOMANDE.length ? faiDomanda(n + 1) : mostra("caccia");
+    avanti.onclick = () => mostra("giuramento");
     mostra("domanda");
   }
 
-  /* 4. Caccia ai pacchetti */
+  /* 3. Caccia ai pacchetti */
   const SERVONO = 12;
   let punti = 0, attiva = -1, turno, aiuto;
   const celle = Array.from({ length: 9 }, (_, n) => {
@@ -383,17 +469,18 @@
     let n; do n = Math.floor(Math.random() * 9); while (n === attiva);
     attiva = n;
     const regalo = Math.random() < .75, icona = document.createElement("span");
-    icona.textContent = regalo ? "🎁" : "🪨";
-    celle[n].className = regalo ? "regalo" : "carbone";
-    celle[n].setAttribute("aria-label", `Finestra ${n + 1}, ${regalo ? "pacchetto" : "carbone"}`);
+    icona.textContent = regalo ? "🎁" : "🎃";
+    celle[n].className = regalo ? "regalo" : "zucca";
+    celle[n].setAttribute("aria-label", `Finestra ${n + 1}, ${regalo ? "pacchetto" : "zucca"}`);
     celle[n].append(icona);
     turno = setTimeout(spunta, 1500);
   }
   function scriviPunti() { $("#punti").textContent = `${punti} su ${SERVONO}`; }
   function tocca(n) {
     const c = celle[n], regalo = c.classList.contains("regalo");
-    if (!regalo && !c.classList.contains("carbone")) return;
+    if (!regalo && !c.classList.contains("zucca")) return;
     clearTimeout(turno);
+    SUONI[regalo ? "preso" : "sbaglio"]();
     punti = Math.max(0, punti + (regalo ? 1 : -1));
     scriviPunti();
     c.className = regalo ? "preso" : "sbagliato";
@@ -410,11 +497,12 @@
     $("#salta").hidden = true;
     const b = $("#caccia .battuta");
     b.hidden = false; b.textContent = frase;
+    SUONI.vinto();
     $("#via").textContent = "Avanti";
     $("#via").hidden = false;
   }
   $("#via").addEventListener("click", () => {
-    if (punti >= SERVONO) return mostra("giuramento");
+    if (punti >= SERVONO) return mostra("memoria");
     $("#via").hidden = $("#regole").hidden = true;
     $("#griglia").hidden = $("#punti").hidden = false;
     scriviPunti();
@@ -423,15 +511,147 @@
   });
   $("#salta").addEventListener("click", () => { svuota(); fineCaccia("Vittoria per simpatia. Vale uguale."); });
 
-  /* 5. Giuramento: tre secondi con il dito premuto */
-  let presa;
+  /* 4. Memory: 16 carte, 8 coppie */
+  const FIGURE = [["🎅", "Babbo Natale"], ["🎄", "albero"], ["⛄", "pupazzo di neve"], ["🎁", "regalo"], ["🔔", "campana"], ["⭐", "stella"], ["🦌", "renna"], ["🍪", "biscotto"]];
+  const mazzo = [...FIGURE, ...FIGURE];
+  for (let i = mazzo.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [mazzo[i], mazzo[j]] = [mazzo[j], mazzo[i]]; }
+  let scoperte = [], trovate = 0, richiudi;
+  function copri() {
+    clearTimeout(richiudi);
+    scoperte.forEach((c) => { c.classList.remove("girata"); c.setAttribute("aria-label", c.dataset.posto + ", coperta"); });
+    scoperte = [];
+  }
+  mazzo.forEach(([figura, nome], n) => {
+    const c = document.createElement("button");
+    c.type = "button";
+    c.dataset.posto = `Carta ${n + 1}`; c.dataset.nome = nome;
+    c.setAttribute("aria-label", `Carta ${n + 1}, coperta`);
+    c.innerHTML = `<span class="retro">★</span><span class="fronte">${figura}</span>`;
+    c.addEventListener("click", () => gira(c));
+    $("#carte").append(c);
+  });
+  function gira(c) {
+    if (c.classList.contains("girata")) return;
+    if (scoperte.length === 2) copri(); // chi ha fretta non aspetta
+    c.classList.add("girata");
+    c.setAttribute("aria-label", `${c.dataset.posto}, ${c.dataset.nome}`);
+    scoperte.push(c);
+    SUONI.carta();
+    if (scoperte.length < 2) return;
+    if (scoperte[0].dataset.nome !== scoperte[1].dataset.nome) { richiudi = setTimeout(copri, 1100); return; }
+    scoperte.forEach((x) => x.classList.add("trovata"));
+    scoperte = [];
+    trovate++;
+    const b = $("#memoria .battuta");
+    b.textContent = `${trovate} su ${FIGURE.length}`;
+    if (trovate < FIGURE.length) { SUONI.coppia(); return; }
+    b.textContent = "Tutte trovate. Memoria di ferro.";
+    SUONI.vinto();
+    $("#viaMemoria").hidden = false;
+  }
+  $("#viaMemoria").addEventListener("click", () => mostra("slitta"));
+
+  /* 5. Slitta: come Snake, ma non si perde mai */
+  const COL = 9, RIGHE = 8, DONI = 8, PASSO = 280;
+  const VERSI = { sinistra: [-1, 0], destra: [1, 0], su: [0, -1], giu: [0, 1] };
+  let fila = [[4, 4], [3, 4], [2, 4]], verso = "destra", prossimo = "destra", raccolti = 0, dono, ritmo;
+  const cielo = $("#cielo");
+  function pezzo(figura, classe) {
+    const e = document.createElement("span"), i = document.createElement("i");
+    e.className = classe; i.textContent = figura; e.append(i); cielo.append(e);
+    return e;
+  }
+  const metti = (e, [x, y]) => { e.style.transform = `translate(${x * 100}%, ${y * 100}%)`; };
+  const pezzi = ["🦌", "🦌", "🎅"].map((f) => pezzo(f, "destra"));
+  const donoVisto = pezzo("🎁", "dono");
+  function nuovoDono() {
+    do dono = [Math.floor(Math.random() * COL), Math.floor(Math.random() * RIGHE)];
+    while (fila.some(([x, y]) => x === dono[0] && y === dono[1]));
+    metti(donoVisto, dono);
+  }
+  function disegna(prima = fila) {
+    fila.forEach((qui, n) => {
+      const da = prima[n] || qui, salto = Math.abs(qui[0] - da[0]) + Math.abs(qui[1] - da[1]) > 1;
+      pezzi[n].classList.toggle("scorre", !salto); // chi rientra dall'altro lato non attraversa il cielo
+      if (qui[0] !== da[0]) pezzi[n].classList.toggle("destra", salto ? qui[0] < da[0] : qui[0] > da[0]);
+      metti(pezzi[n], qui);
+    });
+  }
+  function avanza() {
+    verso = prossimo;
+    const prima = fila, [dx, dy] = VERSI[verso];
+    const testa = [(fila[0][0] + dx + COL) % COL, (fila[0][1] + dy + RIGHE) % RIGHE];
+    const presa = testa[0] === dono[0] && testa[1] === dono[1];
+    fila = [testa, ...(presa ? fila : fila.slice(0, -1))];
+    if (presa) {
+      pezzi.push(pezzo("🎁", ""));
+      raccolti++;
+      $("#puntiSlitta").textContent = `${raccolti} su ${DONI}`;
+      if (raccolti < DONI) { SUONI.preso(); nuovoDono(); }
+    }
+    disegna(prima);
+    if (raccolti >= DONI) {
+      clearInterval(ritmo);
+      donoVisto.hidden = true;
+      $("#frecce").hidden = true;
+      const b = $("#slitta .battuta");
+      b.hidden = false; b.textContent = "Slitta piena. Babbo Natale ti assume.";
+      SUONI.vinto();
+      $("#viaSlitta").textContent = "Avanti";
+      $("#viaSlitta").hidden = false;
+    }
+  }
+  function sterza(v) {
+    const [a, b] = VERSI[v], [c, d] = VERSI[verso];
+    if (a + c === 0 && b + d === 0) return; // niente inversione a U
+    if (v !== prossimo) SUONI.carta();
+    prossimo = v;
+  }
+  function fermaSlitta() {
+    clearInterval(ritmo);
+    if (tornaA === "slitta" && raccolti < DONI) { $("#viaSlitta").hidden = false; }
+  }
+  $("#viaSlitta").addEventListener("click", () => {
+    if (raccolti >= DONI) return faiDomanda();
+    $("#viaSlitta").hidden = $("#regoleSlitta").hidden = true;
+    $("#viaSlitta").textContent = "Riprendi";
+    cielo.hidden = $("#frecce").hidden = $("#puntiSlitta").hidden = false;
+    $("#puntiSlitta").textContent = `${raccolti} su ${DONI}`;
+    if (!dono) nuovoDono();
+    disegna();
+    clearInterval(ritmo);
+    ritmo = setInterval(avanza, PASSO);
+  });
+  $$("[data-verso]").forEach((b) => {
+    b.addEventListener("pointerdown", () => sterza(b.dataset.verso));
+    b.addEventListener("click", () => sterza(b.dataset.verso)); // tastiera
+  });
+  let dito = null;
+  cielo.addEventListener("pointerdown", (e) => { dito = [e.clientX, e.clientY]; cielo.setPointerCapture(e.pointerId); });
+  cielo.addEventListener("pointermove", (e) => {
+    if (!dito) return;
+    const dx = e.clientX - dito[0], dy = e.clientY - dito[1];
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+    sterza(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "destra" : "sinistra") : (dy > 0 ? "giu" : "su"));
+    dito = [e.clientX, e.clientY];
+  });
+  ["pointerup", "pointercancel"].forEach((t) => cielo.addEventListener(t, () => { dito = null; }));
+  document.addEventListener("keydown", (e) => {
+    const v = { ArrowLeft: "sinistra", ArrowRight: "destra", ArrowUp: "su", ArrowDown: "giu" }[e.key];
+    if (v && !$("#slitta").hidden && !$("#frecce").hidden) { e.preventDefault(); sterza(v); }
+  });
+
+  /* 7. Giuramento: tre secondi con il dito premuto */
+  let presa, salita;
   const giura = $("#giura"), detto = $("#giuramento .battuta");
   function premi() {
     if (presa || giura.classList.contains("fatto")) return;
     giura.classList.add("preme");
     detto.textContent = "Non mollare...";
+    salita = SUONI.sale();
     presa = setTimeout(async () => {
       giura.className = "fatto";
+      SUONI.vinto();
       detto.textContent = "Giuramento registrato. Non si torna indietro.";
       await aspetta(1800);
       mostra("busta");
@@ -440,6 +660,8 @@
   function molla() {
     if (giura.classList.contains("fatto") || !presa) return;
     clearTimeout(presa); presa = null;
+    salita?.stop();
+    SUONI.sbaglio();
     giura.classList.remove("preme");
     detto.textContent = "Troppo presto! Così non vale, riprova.";
   }
@@ -449,11 +671,12 @@
   giura.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); premi(); } });
   giura.addEventListener("keyup", molla);
 
-  /* 6. Busta e invito */
+  /* 8. Busta e invito */
   $("#apri").addEventListener("click", async () => {
     const b = $("#apri");
     if (b.classList.contains("aperta")) return;
     b.classList.add("aperta");
+    SUONI.busta();
     await aspetta(ridotto ? 0 : 700);
     $(".lembo").classList.add("sotto"); // il foglio esce passando davanti al lembo aperto
     await aspetta(1500);
