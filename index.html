@@ -142,7 +142,7 @@
 
   /* Musica */
   #musica { margin-top: 18px; text-align: center; }
-  #musica iframe { display: block; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; border: 0; border-radius: 12px; background: #000; }
+  #musica iframe { display: block; width: 100%; border: 0; border-radius: 12px; }
   #cambia { margin-top: 6px; min-height: 44px; padding: 8px 14px; border: 0; background: none; color: #e5dcc8; font-size: 16px; text-decoration: underline; }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -179,15 +179,15 @@
     <h2 tabindex="-1">Prima di tutto, ci vuole la musica</h2>
     <p>Alza il volume e scegli la colonna sonora.</p>
     <div class="scelte">
-      <button class="scelta" type="button" data-canzone="E8gmARGvPlI">Last Christmas<small>Wham!</small></button>
-      <button class="scelta" type="button" data-canzone="aAkMkVFwAoo">All I Want for Christmas Is You<small>Mariah Carey</small></button>
+      <button class="scelta" type="button" data-canzone="2FRnf9qhLbvw8fu4IBXx78">Last Christmas<small>Wham!</small></button>
+      <button class="scelta" type="button" data-canzone="0bYg9bo50gSsH3LtXe2SQn">All I Want for Christmas Is You<small>Mariah Carey</small></button>
       <button class="scelta" type="button" data-canzone="carillon">Jingle Bells<small>Versione carillon</small></button>
     </div>
   </section>
 
   <section id="ascolta" class="scheda" hidden>
     <h2 tabindex="-1">Senti la musica?</h2>
-    <p>Se è ferma, tocca play sul video qui sotto. Se c'è la pubblicità, tocca «Salta».</p>
+    <p>Se è ferma, tocca play qui sotto.</p>
     <button id="pronti" class="avanti" type="button">Sì, si comincia</button>
   </section>
 
@@ -261,6 +261,7 @@
   <button id="cambia" type="button">Cambia canzone</button>
 </aside>
 
+<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
 <script>
   const $ = (s, da = document) => da.querySelector(s);
   const $$ = (s, da = document) => [...da.querySelectorAll(s)];
@@ -314,7 +315,7 @@
   }
   $$("[data-chi]").forEach((b) => b.addEventListener("click", () => scegliPersona(b.dataset.chi)));
 
-  /* 2. Musica: video ufficiali da YouTube, oppure un carillon suonato dalla pagina */
+  /* 2. Musica: lettore ufficiale di Spotify, oppure un carillon suonato dalla pagina */
   let audio, giro, tornaA = null;
   // Ritornello di Jingle Bells (melodia tradizionale): [semitoni dal do, durata in quarti]
   const NOTE = [[4,1],[4,1],[4,2],[4,1],[4,1],[4,2],[4,1],[7,1],[0,1.5],[2,.5],[4,4],[5,1],[5,1],[5,1.5],[5,.5],[5,1],[4,1],[4,1],[4,.5],[4,.5],[4,1],[2,1],[2,1],[4,1],[2,2],[7,2],
@@ -342,9 +343,35 @@
     };
     unGiro();
   }
+  let spotify, lettore; // spotify: le funzioni del suo script, quando è arrivato
+  window.onSpotifyIframeApiReady = (api) => { spotify = api; };
+  function suonaSpotify(id) {
+    const posto = document.createElement("div");
+    $("#lettore").append(posto);
+    if (!spotify) { // script non arrivato: resta il lettore semplice, con il suo play
+      const f = document.createElement("iframe");
+      f.title = "Spotify"; f.height = 152;
+      f.allow = "autoplay; encrypted-media";
+      f.src = "https://open.spotify.com/embed/track/" + id;
+      posto.replaceWith(f);
+      return;
+    }
+    spotify.createController(posto, { uri: "spotify:track:" + id, width: "100%", height: 152 }, (c) => {
+      lettore = c;
+      let daCapo = false;
+      c.addListener("ready", () => c.play());
+      c.addListener("playback_update", ({ data }) => {
+        // Alla fine Spotify non segnala la pausa: resta fermo sull'ultimo secondo
+        const finita = data.duration > 0 && data.position >= data.duration - 1000;
+        if (!finita) daCapo = false;
+        else if (!daCapo) { daCapo = true; setTimeout(() => { if (lettore === c) c.restart(); }, 700); }
+      });
+    });
+  }
   function fermaMusica() {
     clearTimeout(giro);
     audio?.close(); audio = null;
+    lettore?.destroy(); lettore = null;
     $("#lettore").replaceChildren();
     $("#musica").hidden = true;
   }
@@ -355,12 +382,7 @@
     const id = b.dataset.canzone;
     if (id === "carillon") suonaCarillon();
     else {
-      const f = document.createElement("iframe");
-      f.title = b.firstChild.textContent;
-      f.allow = "autoplay; encrypted-media; picture-in-picture";
-      f.referrerPolicy = "strict-origin-when-cross-origin";
-      f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&loop=1&playlist=${id}`;
-      $("#lettore").append(f);
+      suonaSpotify(id);
     }
     $("#musica").hidden = false;
     if (id === "carillon") prosegui(); else mostra("ascolta");
