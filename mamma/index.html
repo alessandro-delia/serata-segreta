@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f2f27">
+<title>C'è una busta per te, mamma</title>
+<meta property="og:title" content="C'è una busta per te, mamma">
+<meta property="og:description" content="Aprila quando sei comoda.">
+<style>
+  :root {
+    --notte: #0f2f27; --rosso: #a8232c; --rosso-scuro: #861a22; --rosso-chiaro: #bd323b;
+    --carta: #fbf4e6; --inchiostro: #2c2320; --tenue: #6b5a50; --oro: #d9ad55;
+    --morbida: cubic-bezier(.22, 1, .36, 1);
+    --mano: "Snell Roundhand", "Savoye LET", "Segoe Script", cursive;
+    --testo: "Iowan Old Style", "Palatino", Georgia, serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none !important; }
+  html { background: var(--notte); }
+  body {
+    min-height: 100vh; min-height: 100svh; overflow-x: hidden;
+    background: radial-gradient(circle at 50% 35%, #1d5144, var(--notte) 70%);
+    color: var(--carta); font: 18px/1.45 var(--testo);
+    display: grid; place-items: center;
+    padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--oro); outline-offset: 4px; }
+  #neve { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  #neve i { position: absolute; top: -12px; border-radius: 50%; background: #fff; }
+  main { position: relative; width: 100%; max-width: 400px; }
+
+  /* Busta */
+  #scena { text-align: center; transition: opacity 400ms; }
+  #scena.via { opacity: 0; }
+  #apri {
+    position: relative; display: block; width: min(100%, 340px); aspect-ratio: 34 / 23;
+    margin: 90px auto 34px; padding: 0; border: 0; background: none; cursor: pointer;
+    perspective: 900px; -webkit-tap-highlight-color: transparent;
+  }
+  #apri > span { position: absolute; display: block; }
+  .dietro { inset: 0; background: var(--rosso-scuro); border-radius: 10px; box-shadow: 0 24px 50px #0007; }
+  .foglio {
+    left: 6%; right: 6%; top: 6%; bottom: 6%; background: var(--carta); color: var(--rosso);
+    border-radius: 6px; padding-top: 7%; font: 34px/1.2 var(--mano);
+    transition: transform 1100ms var(--morbida) 750ms;
+  }
+  .davanti { inset: 0; border-radius: 10px; overflow: hidden; }
+  .davanti svg, .lembo svg { display: block; width: 100%; height: 100%; }
+  .lembo {
+    left: 0; right: 0; top: 0; height: 60%; transform-origin: top;
+    transition: transform 700ms cubic-bezier(.4, 0, .2, 1) 150ms;
+  }
+  .sigillo {
+    left: 50%; top: 58%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #efcd83, var(--oro) 55%, #b98a35);
+    box-shadow: 0 4px 10px #0006, inset 0 0 0 6px #b98a3588;
+    color: #5d3f0d; font: 700 34px/72px var(--testo);
+    transition: opacity 200ms, transform 200ms;
+  }
+  .aperta .sigillo { opacity: 0; transform: scale(1.35); }
+  .aperta .lembo { transform: rotateX(180deg); }
+  .aperta .lembo.sotto { z-index: 0; }
+  .aperta .foglio { transform: translateY(-50%); }
+  .dietro { z-index: 0; } .foglio { z-index: 1; } .davanti { z-index: 2; } .lembo { z-index: 3; } .sigillo { z-index: 4; }
+  .per { font: 42px/1.2 var(--mano); }
+  .tocca { margin-top: 6px; color: #e5dcc8; }
+
+  /* Invito */
+  #invito {
+    background: var(--carta); color: var(--inchiostro); border-radius: 12px;
+    padding: 34px 24px 26px; text-align: center; box-shadow: 0 24px 60px #0008;
+  }
+  h1 { font: 52px/1.1 var(--mano); color: var(--rosso); outline: none; }
+  .grande { margin: 16px 0 20px; font-size: 21px; line-height: 1.4; text-wrap: balance; }
+  dl { border-block: 1px solid #d8c7a8; padding: 12px 0; margin-bottom: 22px; }
+  dl div { display: flex; justify-content: space-between; gap: 16px; padding: 3px 4px; text-align: left; }
+  dt { color: var(--tenue); } dd { text-align: right; font-weight: 700; }
+  fieldset { border: 0; padding: 0; min-width: 0; }
+  legend { width: 100%; text-wrap: balance; padding: 0; margin-bottom: 12px; }
+  .giorni { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .giorni label { position: relative; cursor: pointer; }
+  .giorni input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .giorni span {
+    display: block; padding: 10px 2px; border: 2px solid #d8c7a8; border-radius: 10px;
+    font-size: 15px; transition: background-color 150ms, border-color 150ms, color 150ms;
+  }
+  .giorni b { display: block; font-size: 30px; line-height: 1.1; }
+  .giorni input:checked + span { background: var(--rosso); border-color: var(--rosso); color: #fff; }
+  .giorni input:focus-visible + span { outline: 3px solid var(--rosso); outline-offset: 3px; }
+  #rispondi {
+    display: block; margin-top: 16px; padding: 15px 12px; border-radius: 10px;
+    background: #14513f; color: #fff; text-decoration: none; font-weight: 700;
+  }
+  .nota { margin-top: 18px; font-size: 16px; color: var(--tenue); text-wrap: balance; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sigillo { animation: respiro 2.4s ease-in-out infinite; }
+    .aperta .sigillo { animation: none; }
+    #invito.entra { animation: entra 600ms var(--morbida); }
+    #neve i { animation: cade linear infinite; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #neve { display: none; }
+    .foglio, .lembo, .sigillo { transition: none; }
+  }
+  @keyframes respiro { 50% { transform: scale(1.07); } }
+  @keyframes entra { from { opacity: 0; transform: translateY(24px) scale(.94); } }
+  @keyframes cade { to { transform: translate(24px, 106vh); } }
+</style>
+</head>
+<body>
+<div id="neve" aria-hidden="true"></div>
+<main>
+  <section id="scena">
+    <button id="apri" type="button" aria-label="Apri la busta per la mamma">
+      <span class="dietro"></span>
+      <span class="foglio">Ciao mamma!</span>
+      <span class="davanti"><svg viewBox="0 0 340 230" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 10 170 128 0 230Z" fill="#a8232c"/><path d="M340 10 170 128 340 230Z" fill="#a8232c"/>
+        <path d="M0 220 158 112q12-8 24 0L340 220q0 10-10 10H10Q0 230 0 220Z" fill="#bd323b"/>
+      </svg></span>
+      <span class="lembo"><svg viewBox="0 0 340 138" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M10 0H330Q340 0 340 10L182 132q-12 8-24 0L0 10Q0 0 10 0Z" fill="#c93c45"/>
+      </svg></span>
+      <span class="sigillo">?</span>
+    </button>
+    <p class="per">Per la mamma</p>
+    <p class="tocca">Tocca il sigillo per aprirla</p>
+  </section>
+
+  <article id="invito" hidden>
+    <h1 tabindex="-1">Ciao mamma!</h1>
+    <p class="grande">Sei stata invitata insieme al papà a una <strong>serata segreta</strong>.</p>
+    <dl>
+      <div><dt>Dove</dt><dd>È un segreto</dd></div>
+      <div><dt>Cosa</dt><dd>Segretissimo</dd></div>
+      <div><dt>Quando</dt><dd>Lo scegliete voi</dd></div>
+    </dl>
+    <fieldset>
+      <legend>Mettiti d'accordo con papà e scegli la sera:</legend>
+      <div class="giorni">
+        <label><input type="radio" name="giorno" value="domenica 27 dicembre"><span>domenica<b>27</b>dicembre</span></label>
+        <label><input type="radio" name="giorno" value="lunedì 28 dicembre"><span>lunedì<b>28</b>dicembre</span></label>
+        <label><input type="radio" name="giorno" value="martedì 29 dicembre"><span>martedì<b>29</b>dicembre</span></label>
+      </div>
+    </fieldset>
+    <a id="rispondi" hidden>Rispondi su WhatsApp</a>
+    <p class="nota">Tu pensa solo a tenerti libera.<br>Al resto penso io. Buon Natale! Alex</p>
+  </article>
+</main>
+<script>
+  const $ = (s) => document.querySelector(s);
+  const ridotto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const aspetta = (ms) => new Promise((ok) => setTimeout(ok, ridotto ? 0 : ms));
+
+  for (let n = 0; n < 26; n++) {
+    const f = document.createElement("i"), d = 2 + Math.random() * 4;
+    f.style.cssText = `left:${Math.random() * 100}%;width:${d}px;height:${d}px;opacity:${.25 + Math.random() * .5};` +
+      `animation-duration:${9 + Math.random() * 10}s;animation-delay:-${Math.random() * 19}s`;
+    $("#neve").append(f);
+  }
+
+  $("#apri").addEventListener("click", async () => {
+    const busta = $("#apri");
+    if (busta.classList.contains("aperta")) return;
+    busta.classList.add("aperta");
+    await aspetta(700);
+    $(".lembo").classList.add("sotto"); // il foglio esce passando davanti al lembo aperto
+    await aspetta(1500);
+    $("#scena").classList.add("via");
+    await aspetta(400);
+    $("#scena").hidden = true;
+    $("#invito").hidden = false;
+    $("#invito").classList.add("entra");
+    scrollTo(0, 0);
+    $("h1").focus({ preventScroll: true });
+  });
+
+  document.querySelectorAll("[name=giorno]").forEach((r) => r.addEventListener("change", () => {
+    const testo = `Invito accettato! Per la serata segreta scelgo ${r.value}. Firmato: mamma`;
+    const link = $("#rispondi");
+    link.href = "https://wa.me/?text=" + encodeURIComponent(testo);
+    link.hidden = false;
+  }));
+</script>
+</body>
+</html>
